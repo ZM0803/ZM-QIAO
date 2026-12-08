@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>时光收藏夹</title>
+<style>
+:root{color-scheme:light;--ink:#302343;--muted:#665775;--accent:#6340a4;--paper:#fbf9fe;--line:#e9def3}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:1rem max(5vw,1.2rem);min-height:70px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-weight:760;letter-spacing:.045em}.brand span{color:var(--accent);margin-right:.5rem}
+main{max-width:1100px;margin:auto;padding:clamp(1.2rem,5vw,3.5rem) max(4vw,1rem)}
+.cover{overflow:hidden;display:grid;grid-template-columns:1fr 1fr;min-height:25rem;border:1px solid var(--line);border-radius:1.5rem;background:white}
+.illustration{min-height:13rem;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 70% 26%,#e5cdfb 0%,transparent 53%),linear-gradient(142deg,#62409d,#b492d8)}
+.frame{position:absolute;width:min(43%,180px);aspect-ratio:.83;padding:.65rem .65rem 1.9rem;border-radius:.35rem;background:#fff;box-shadow:0 .7rem 2rem #2b184b55;transform:translate(-28%,8%) rotate(-15deg)}
+.frame+.frame{transform:translate(25%,-9%) rotate(12deg)}
+.frame i{display:block;height:100%;border-radius:.15rem;background:radial-gradient(circle at 70% 28%,#ffe7b9 0 8%,transparent 9%),linear-gradient(145deg,transparent 52%,#8674bd 53% 67%,#584987 68%),linear-gradient(#b89cd7,#ffe0e5)}
+.frame+.frame i{background:radial-gradient(circle at 32% 28%,#fff1cb 0 8%,transparent 9%),linear-gradient(33deg,#695395 41%,transparent 42%),linear-gradient(125deg,#e8c9f3,#886ab1)}
+.login{align-self:center;padding:clamp(1.5rem,5vw,3.5rem)}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.15;letter-spacing:-.045em}
+p{color:var(--muted);margin-top:.65rem}form{margin-top:1.5rem}label{display:block;font-weight:680;margin-bottom:.4rem}
+input,button{font:inherit;border-radius:.65rem}
+input[type=password],input[type=email]{width:100%;padding:.75rem;border:1px solid #baaacf;background:#fdfbff}
+button{cursor:pointer;padding:.55rem .85rem;border:1px solid var(--line);background:white;color:var(--ink)}
+button.primary{background:var(--accent);color:white;border-color:transparent;font-weight:700}
+form label:not(:first-child){margin-top:.8rem}form button{display:block;width:100%;margin-top:.8rem}button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid #a478de;outline-offset:2px}.error{color:#9a3156}.status{min-height:1.6em;font-size:.95rem}
+.hero{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(125deg,#efdef9,#ece5ff);border-radius:1.4rem;padding:clamp(1.35rem,5vw,2.6rem)}
+.tools{display:flex;gap:.6rem;flex-wrap:wrap}.heading{margin:1rem 0}.heading h2{font-size:1.4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:1rem}
+.tile{display:block;padding:0;overflow:hidden;text-align:left}.tile img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e9ddf3}
+.tile span{display:block;padding:.65rem .8rem;color:var(--muted);font-size:.875rem}
+.empty{padding:2rem;text-align:center;background:white;border:1px dashed #ccb6e1;border-radius:1rem}
+#more{margin-top:1rem}
+dialog{max-width:min(94vw,960px);padding:1rem;border:0;border-radius:1rem;background:#fff;color:var(--ink)}
+dialog::backdrop{background:#211630ca}dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margin:auto}
+dialog section{text-align:right;margin-bottom:.5rem}
+@media(max-width:640px){.cover{grid-template-columns:1fr}.frame{width:min(31%,140px)}}
+
+header{background:#fffdfd}.brand{font-size:1.025rem}.brand span{display:inline-grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:#eee3f8}
+main{padding-top:clamp(1rem,5vw,4rem)}
+.cover{border-radius:1.65rem;box-shadow:0 1.1rem 3.5rem #3f215015}
+.illustration{isolation:isolate;background:radial-gradient(ellipse at 70% 26%,#dbb5ee 0%,transparent 52%),linear-gradient(141deg,#463063,#9870bb 76%,#d9b9e9)}
+.illustration:after{content:"";position:absolute;z-index:-1;width:76%;aspect-ratio:1;border-radius:50%;border:1px solid #fff7}
+.frame{box-shadow:0 1rem 2.5rem #26123565}
+.login input{background:#fdfbfe}.login label[for=password]{margin-top:1rem}
+.login h1,.hero h1{font-family:Georgia,"Songti SC","SimSun",serif;letter-spacing:.015em}
+.icon{margin-right:.45em;display:inline-flex;width:1.15em;justify-content:center;font-family:system-ui,sans-serif;font-weight:750}
+.hero{min-height:15rem;overflow:hidden;position:relative;isolation:isolate;color:#fff;background:radial-gradient(ellipse at 87% 5%,#8d65b3,transparent 58%),#473069}
+.hero p{color:#f1e7f8}.hero .tools button{border-color:#fff8}
+.hero .primary{background:#f6eafa;color:#40275d}
+.hero .tools button:not(.primary){background:#fff;color:#462d64}
+.heading{display:flex;align-items:center;gap:.7rem;margin:1.45rem 0 .85rem}
+.heading:after{content:"";height:1px;background:var(--line);flex:1}
+.heading h2{font-family:Georgia,"Songti SC","SimSun",serif}
+.empty{padding:2.5rem 1rem;background:#f9f4fc;color:#675176}
+.tile{border-radius:1rem;box-shadow:0 .4rem 1rem #472b5310;transition:transform .2s ease,box-shadow .2s ease}
+.tile:hover{transform:translateY(-3px);box-shadow:0 .7rem 1.2rem #472b5322}
+.tile span{padding:.8rem .9rem}.tile span:before{content:"◷";margin-right:.4em}
+dialog{border-radius:1.2rem}dialog section{margin-bottom:.7rem}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+
+.hero-layout{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1.35fr);gap:1rem}
+.hero{align-content:center;align-items:flex-start;flex-direction:column;justify-content:center}
+.hero-layout:has(.cover-photo[hidden]){grid-template-columns:1fr}
+.cover-photo{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#473069;border-radius:1.35rem}
+#choose-cover{white-space:nowrap}
+@media(max-width:650px){.hero-layout{grid-template-columns:1fr}.cover-photo{grid-row:1}}
+
+.heading button{white-space:nowrap}.heading button[aria-pressed=true]{background:#6340a4;color:white}
+.layout-choice{display:flex;gap:.4rem;flex-wrap:wrap}
+.layout-choice button{padding:.36rem .7rem}
+.arrangement{position:relative;width:min(100%,630px);aspect-ratio:1.16;margin:0 auto 1.4rem;background:radial-gradient(ellipse,#f3e7fa,transparent 72%)}
+.arrangement[data-layout=flower]{aspect-ratio:1.06}
+.arrangement .tile,.arrangement .slot{position:absolute;left:var(--x);top:var(--y);width:11.7%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:25%;padding:0}
+.arrangement[data-layout=flower] .tile,.arrangement[data-layout=flower] .slot{border-radius:50%;width:12.5%}
+.arrangement .tile:hover,.arrangement .tile:focus-visible{transform:translate(-50%,-50%) scale(1.15);z-index:1}
+.arrangement .tile img{width:100%;height:100%;aspect-ratio:1;object-fit:cover}
+.arrangement .tile span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+.arrangement .slot{display:grid;place-items:center;background:#eadcf3;color:#906fad;font-size:clamp(.65rem,2vw,1.25rem)}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+
+</head>
+<body>
+<header><div class="brand"><span aria-hidden="true">✦</span>时光收藏夹</div><button id="lock" hidden><span class="icon" aria-hidden="true">◆</span>锁定相册</button></header>
+<main>
+<section class="cover" id="locked">
+<div class="illustration" aria-hidden="true"><div class="frame"><i></i></div><div class="frame"><i></i></div></div>
+<div class="login"><h1>时光收藏夹</h1><p>把想留住的照片，放在这里。</p>
+<form id="unlock"><label for="email">相册邮箱</label><input id="email" type="email" autocomplete="username" required><label for="password">相册密码</label><input id="password" type="password" autocomplete="current-password" required maxlength="256">
+<button class="primary" id="unlock-button"><span class="icon" aria-hidden="true">✦</span>解锁相册</button><p class="status error" id="login-status" role="status"></p></form></div>
+</section>
+<section id="album" hidden>
+<div class="hero-layout"><div class="hero"><div><h1>我们的相册</h1><p>上传完成后，其他人解锁相册也能看到。</p></div>
+<div class="tools"><button id="refresh"><span class="icon" aria-hidden="true">↻</span>刷新</button><button id="choose" class="primary"><span class="icon" aria-hidden="true">+</span>上传照片</button><button id="choose-cover"><span class="icon" aria-hidden="true">▧</span>设置封面</button></div>
+<input id="files" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.avif" multiple hidden><input id="cover-files" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.avif" hidden></div><img class="cover-photo" id="cover-photo" alt="相册封面" referrerpolicy="no-referrer" hidden></div>
+<p class="status" id="status" role="status"></p>
+<div class="heading"><h2><span class="icon" aria-hidden="true">▧</span>照片墙</h2><div class="layout-choice" role="group" aria-label="照片排列"><button id="heart" aria-pressed="true">♥ 爱心</button><button id="flower" aria-pressed="false">✿ 花团</button></div></div><div id="arrangement" class="arrangement" hidden></div>
+<div class="empty" id="empty" hidden>还没有照片。上传一张想收藏的照片吧。</div>
+<div class="grid" id="photos"></div><button id="more" hidden><span class="icon" aria-hidden="true">⊕</span>加载更多</button>
+</section>
+</main>
+<dialog id="viewer" aria-label="照片预览"><section><button id="close-viewer"><span class="icon" aria-hidden="true">×</span>关闭</button></section><img id="full-image" alt="相册照片"></dialog>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+/* Set the publishable key for the existing Supabase project. */
+const config = {
+  url: 'https://ixicqtoibsavpmgxaame.supabase.co',
+  publishableKey: 'sb_publishable_x77v4UkXKjKYcAcW4OUUew_-hugbtCP'
+};
+
+const get = id => document.getElementById(id);
+const allowedTypes = {
+  jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png',
+  webp:'image/webp', gif:'image/gif', avif:'image/avif'
+};
+const pageSize = 24;
+const maxSize = 6 * 1024 * 1024;
+const files = get('files');
+const grid = get('photos');
+const arrangement = get('arrangement');
+const layoutButtons = [get('heart'), get('flower')];
+const heart = [[1,2,5,6],[0,1,2,3,4,5,6,7],[1,2,3,4,5,6],[2,3,4,5],[3,4]]
+  .flatMap((columns,row) => columns.map(column => [7.5 + column * 12.15, 12 + row * 17.5]));
+const flower = [
+  [43,12],[57,12],[36,25],[50,25],[64,25],
+  [25,33],[11,41],[20,52],[31,48],
+  [75,33],[89,41],[80,52],[69,48],
+  [30,63],[16,70],[21,83],[36,88],[41,74],
+  [70,63],[84,70],[79,83],[64,88],[59,74],
+  [50,49]
+];
+let arrangementLayout = 'heart';
+
+function arrangePhotos() {
+  const cards = [...arrangement.querySelectorAll('.tile'), ...grid.children];
+  arrangement.replaceChildren();
+  grid.replaceChildren();
+  arrangement.hidden = cards.length === 0;
+  arrangement.dataset.layout = arrangementLayout;
+  const positions = arrangementLayout === 'heart' ? heart : flower;
+  positions.forEach(([x,y], index) => {
+    const card = cards[index];
+    const element = card || document.createElement('div');
+    element.style.setProperty('--x', x + '%');
+    element.style.setProperty('--y', y + '%');
+    if (!card) {
+      element.className = 'slot';
+      element.setAttribute('aria-hidden','true');
+      element.textContent = arrangementLayout === 'heart' ? '♥' : '✿';
+    }
+    arrangement.append(element);
+  });
+  grid.append(...cards.slice(positions.length));
+  layoutButtons.forEach(button => button.setAttribute('aria-pressed', String(button.id === arrangementLayout)));
+}
+
+layoutButtons.forEach(button => {
+  button.onclick = () => {
+    arrangementLayout = button.id;
+    arrangePhotos();
+  };
+});
+const select = get('choose');
+const coverSelect = get('choose-cover');
+const coverFiles = get('cover-files');
+const coverPhoto = get('cover-photo');
+const lock = get('lock');
+const refresh = get('refresh');
+const more = get('more');
+const status = get('status');
+const loginStatus = get('login-status');
+let bucket;
+let offset = 0;
+let hasMore = false;
+let lastLoaded = 0;
+const client = config.url && config.publishableKey && globalThis.supabase
+  ? supabase.createClient(config.url, config.publishableKey, {
+      auth:{persistSession:false, detectSessionInUrl:false}
+    })
+  : null;
+
+function showAlbum(open) {
+  get('locked').hidden = open;
+  get('album').hidden = !open;
+  lock.hidden = !open;
+}
+
+function closeViewer() {
+  if (get('viewer').open) get('viewer').close();
+  get('full-image').removeAttribute('src');
+}
+
+function addPhoto(entry) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'tile';
+  const image = document.createElement('img');
+  image.alt = '相册照片';
+  image.loading = 'lazy';
+  image.src = entry.signedUrl;
+  const caption = document.createElement('span');
+  caption.textContent = new Date(entry.created_at).toLocaleDateString('zh-CN');
+  card.append(image, caption);
+  card.onclick = async () => {
+    const {data, error} = await bucket.createSignedUrl(entry.name, 1800);
+    if (error) {
+      status.textContent = '暂时无法打开大图，请重试。';
+      return;
+    }
+    get('full-image').src = data.signedUrl;
+    get('viewer').showModal();
+  };
+  grid.append(card);
+}
+
+async function loadCover() {
+  const {data, error} = await bucket.list('covers', {
+    limit:1, sortBy:{column:'name', order:'asc'}
+  });
+  if (error || !data?.[0]?.id) return;
+  const signed = await bucket.createSignedUrl('covers/' + data[0].name, 1800);
+  if (signed.error || !signed.data?.signedUrl) return;
+  coverPhoto.src = signed.data.signedUrl;
+  coverPhoto.hidden = false;
+}
+
+async function load(reset = true) {
+  const start = reset ? 0 : offset;
+  const {data: entries, error} = await bucket.list('', {
+    limit:pageSize, offset:start, sortBy:{column:'name', order:'asc'}
+  });
+  if (error) throw error;
+  const objects = entries.filter(entry => entry.id && entry.name !== '.emptyFolderPlaceholder');
+  const urls = objects.length ? await bucket.createSignedUrls(objects.map(entry => entry.name), 1800) : null;
+  if (urls?.error) throw urls.error;
+  if (reset) { grid.replaceChildren(); arrangement.replaceChildren(); }
+  const signed = new Map(urls?.data?.map(item => [item.path,item.signedUrl]) || []);
+  for (const entry of objects) {
+    const signedUrl = signed.get(entry.name);
+    if (signedUrl) addPhoto({...entry, signedUrl});
+  }
+  offset = start + entries.length;
+  hasMore = entries.length === pageSize;
+  more.hidden = !hasMore;
+  arrangePhotos();
+  get('empty').hidden = !arrangement.hidden || hasMore;
+  if (reset) await loadCover().catch(() => {});
+  lastLoaded = Date.now();
+}
+
+async function withBusy(task) {
+  const buttons = [lock, refresh, more, select, coverSelect];
+  buttons.forEach(button => {button.disabled = true;});
+  try {await task();}
+  finally {buttons.forEach(button => {button.disabled = false;});}
+}
+
+get('unlock').onsubmit = async event => {
+  event.preventDefault();
+  if (!client) {
+    loginStatus.textContent = '相册还未连接云端存储。';
+    return;
+  }
+  const field = get('password');
+  const button = get('unlock-button');
+  button.disabled = true;
+  loginStatus.textContent = '';
+  try {
+    const {error} = await client.auth.signInWithPassword({email:get('email').value.trim(), password:field.value});
+    if (error) {
+      loginStatus.textContent = error.status === 429 ? '尝试次数过多，请稍后再试。' : '未能解锁，请确认密码和网络。';
+      return;
+    }
+    bucket = client.storage.from('memory-album');
+    await load();
+    status.textContent = '';
+    showAlbum(true);
+  } catch {
+    await client.auth.signOut({scope:'local'}).catch(() => {});
+    loginStatus.textContent = '未能读取云端相册，请稍后再试。';
+  } finally {
+    field.value = '';
+    button.disabled = false;
+  }
+};
+
+lock.onclick = () => withBusy(async () => {
+  await client.auth.signOut({scope:'local'}).catch(() => {});
+  closeViewer();
+  grid.replaceChildren();
+  arrangement.replaceChildren();
+  arrangement.hidden = true;
+  bucket = undefined;
+  files.value = '';
+  coverPhoto.hidden = true;
+  coverPhoto.removeAttribute('src');
+  showAlbum(false);
+  get('password').focus();
+});
+
+refresh.onclick = () => withBusy(async () => {
+  status.textContent = '正在刷新…';
+  try {await load(); status.textContent = '';}
+  catch {status.textContent = '刷新失败，请稍后再试。';}
+});
+more.onclick = () => withBusy(async () => {
+  try {await load(false);}
+  catch {status.textContent = '未能加载更多照片，请重试。';}
+});
+get('close-viewer').onclick = closeViewer;
+get('viewer').addEventListener('close', () => get('full-image').removeAttribute('src'));
+function photoDetails(file) {
+  const extension = file.name.split('.').pop().toLowerCase();
+  const contentType = allowedTypes[extension];
+  if (!contentType || !file.size || file.size > maxSize) return null;
+  return {
+    name: String(9999999999999 - Date.now()) + '-' + crypto.randomUUID() + '.' + extension,
+    contentType
+  };
+}
+
+coverSelect.onclick = () => coverFiles.click();
+coverFiles.onchange = () => {
+  const file = coverFiles.files[0];
+  coverFiles.value = '';
+  if (!file || !bucket) return;
+  return withBusy(async () => {
+    const photo = photoDetails(file);
+    if (!photo) {
+      status.textContent = '封面支持 JPG、PNG、WebP、GIF、AVIF，单张最多 6 MB。';
+      return;
+    }
+    status.textContent = '正在上传封面…';
+    try {
+      const {error} = await bucket.upload('covers/' + photo.name, file, {
+        contentType:photo.contentType, cacheControl:'0', upsert:false
+      });
+      if (error) throw error;
+    } catch {
+      status.textContent = '封面上传失败，请稍后再试。';
+      return;
+    }
+    try { await loadCover(); } catch {}
+    status.textContent = '封面已保存。';
+  });
+};
+
+select.onclick = () => files.click();
+files.onchange = () => {
+  const selected = Array.from(files.files);
+  files.value = '';
+  if (!selected.length || !bucket) return;
+  return withBusy(async () => {
+    let uploaded = 0;
+    const errors = [];
+    for (const [index, file] of selected.entries()) {
+      status.textContent = '正在上传 ' + (index + 1) + ' / ' + selected.length + ' · ' + file.name;
+      const photo = photoDetails(file);
+      if (!photo) {
+        errors.push(file.name + '（支持 JPG、PNG、WebP、GIF、AVIF，单张最多 6 MB）');
+        continue;
+      }
+      try {
+        const {error} = await bucket.upload(photo.name, file, {contentType:photo.contentType, cacheControl:'0', upsert:false});
+        if (error) throw error;
+        uploaded += 1;
+      } catch {errors.push(file.name);}
+    }
+    status.textContent = '已上传 ' + uploaded + ' 张。' + (errors.length ? '未上传：' + errors.join('、') : '');
+    if (uploaded) {
+      try {await load();} catch {status.textContent += ' 刷新后即可查看。';}
+    }
+  });
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && bucket && !select.disabled &&
+      !get('album').hidden && Date.now() - lastLoaded > 300000) refresh.click();
+});
+
+});
+</script>
+</body></html>
