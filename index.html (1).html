@@ -84,9 +84,17 @@ dialog{border-radius:1.2rem}dialog section{margin-bottom:.7rem}
 .public-cover{overflow:hidden;padding:clamp(.85rem,3.5vw,2.6rem)}
 .public-cover img{display:block;width:100%;height:auto;border:clamp(.22rem,.6vw,.45rem) solid #fff;border-radius:.75rem;box-shadow:0 .7rem 2rem #29183e65}
 @media(max-width:640px){.public-cover{padding:1rem}.public-cover img{width:min(100%,440px)}}
+
+.video-section{margin-top:2rem}.video-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:1rem}
+.video-card{overflow:hidden;border:1px solid var(--line);border-radius:1rem;background:#fff}
+.video-card video{display:block;width:100%;aspect-ratio:16/9;background:#261b37}
+.video-card p{margin:0;padding:.65rem .85rem;font-size:.9rem}
+#video-more{margin-top:1rem}
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 
+<script defer src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
 </head>
 <body>
 <header><div class="brand"><span aria-hidden="true">✦</span>时光收藏夹</div><button id="lock" hidden><span class="icon" aria-hidden="true">◆</span>锁定相册</button></header>
@@ -105,6 +113,15 @@ dialog{border-radius:1.2rem}dialog section{margin-bottom:.7rem}
 <div class="heading"><h2><span class="icon" aria-hidden="true">▧</span>照片墙</h2><div class="layout-choice" role="group" aria-label="照片排列"><button id="heart" aria-pressed="true">♥ 爱心</button><button id="flower" aria-pressed="false">✿ 花团</button></div></div><div id="arrangement" class="arrangement" hidden></div>
 <div class="empty" id="empty" hidden>还没有照片。上传一张想收藏的照片吧。</div>
 <div class="grid" id="photos"></div><button id="more" hidden><span class="icon" aria-hidden="true">⊕</span>加载更多</button>
+<section class="video-section" aria-labelledby="video-heading">
+<div class="heading"><h2 id="video-heading"><span class="icon" aria-hidden="true">▶</span>视频</h2><div class="video-actions"><button id="choose-video" class="primary"><span class="icon" aria-hidden="true">+</span>上传视频</button></div></div>
+<input id="video-files" type="file" accept=".mp4,video/mp4" multiple hidden>
+<p>支持 MP4，单个视频最多 50 MB。</p>
+<p id="video-status" class="status" role="status"></p>
+<div id="video-empty" class="empty" hidden>还没有视频。</div>
+<div id="videos" class="video-grid"></div>
+<button id="video-more" hidden>加载更多视频</button>
+</section>
 </section>
 </main>
 <dialog id="viewer" aria-label="照片预览"><section><button id="close-viewer"><span class="icon" aria-hidden="true">×</span>关闭</button></section><img id="full-image" alt="相册照片"></dialog>
@@ -178,6 +195,16 @@ const more = get('more');
 const status = get('status');
 const loginStatus = get('login-status');
 let bucket;
+let videoBucket;
+let videoOffset = 0;
+const videoPageSize = 12;
+const videoLimit = 50000000;
+const videoBucketName = 'memory-videos';
+const videoFiles = get('video-files');
+const videoGrid = get('videos');
+const videoStatus = get('video-status');
+const chooseVideo = get('choose-video');
+const videoMore = get('video-more');
 let offset = 0;
 let hasMore = false;
 let lastLoaded = 0;
@@ -252,12 +279,15 @@ async function load(reset = true) {
   more.hidden = !hasMore;
   arrangePhotos();
   get('empty').hidden = !arrangement.hidden || hasMore;
-  if (reset) await loadCover().catch(() => {});
+  if (reset) await Promise.all([
+    loadCover().catch(() => {}),
+    loadVideos().catch(() => {videoStatus.textContent = '暂时无法读取视频，请刷新后重试。';})
+  ]);
   lastLoaded = Date.now();
 }
 
 async function withBusy(task) {
-  const buttons = [lock, refresh, more, select, coverSelect];
+  const buttons = [lock, refresh, more, select, coverSelect, chooseVideo, videoMore];
   buttons.forEach(button => {button.disabled = true;});
   try {await task();}
   finally {buttons.forEach(button => {button.disabled = false;});}
@@ -280,6 +310,7 @@ get('unlock').onsubmit = async event => {
       return;
     }
     bucket = client.storage.from('memory-album');
+    videoBucket = client.storage.from(videoBucketName);
     await load();
     status.textContent = '';
     showAlbum(true);
@@ -299,6 +330,12 @@ lock.onclick = () => withBusy(async () => {
   arrangement.replaceChildren();
   arrangement.hidden = true;
   bucket = undefined;
+  videoBucket = undefined;
+  videoGrid.replaceChildren();
+  videoFiles.value = '';
+  videoStatus.textContent = '';
+  videoMore.hidden = true;
+  get('video-empty').hidden = true;
   files.value = '';
   coverPhoto.hidden = true;
   coverPhoto.removeAttribute('src');
@@ -377,6 +414,110 @@ files.onchange = () => {
     status.textContent = '已上传 ' + uploaded + ' 张。' + (errors.length ? '未上传：' + errors.join('、') : '');
     if (uploaded) {
       try {await load();} catch {status.textContent += ' 刷新后即可查看。';}
+    }
+  });
+};
+
+async function loadVideos(reset = true) {
+  const start = reset ? 0 : videoOffset;
+  const {data, error} = await videoBucket.list('', {
+    limit:videoPageSize, offset:start, sortBy:{column:'name', order:'asc'}
+  });
+  if (error) throw error;
+  const entries = data.filter(entry => entry.id && entry.name.endsWith('.mp4'));
+  const signed = entries.length
+    ? await videoBucket.createSignedUrls(entries.map(entry => entry.name), 1800)
+    : {data:[]};
+  if (signed.error) throw signed.error;
+  const urls = new Map(signed.data.map(item => [item.path,item.signedUrl]));
+  if (reset) videoGrid.replaceChildren();
+  for (const entry of entries) {
+    const url = urls.get(entry.name);
+    if (!url) continue;
+    const card = document.createElement('article');
+    card.className = 'video-card';
+    const video = document.createElement('video');
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'none';
+    video.src = url;
+    video.addEventListener('play', () => {
+      for (const other of videoGrid.querySelectorAll('video')) {
+        if (other !== video) other.pause();
+      }
+    });
+    const date = document.createElement('p');
+    date.textContent = new Date(entry.created_at).toLocaleDateString('zh-CN');
+    card.append(video,date);
+    videoGrid.append(card);
+  }
+  videoOffset = start + data.length;
+  videoMore.hidden = data.length < videoPageSize;
+  get('video-empty').hidden = !!videoGrid.children.length || !videoMore.hidden;
+}
+
+async function uploadVideo(file, progress) {
+  const {data, error} = await client.auth.getSession();
+  if (error || !data.session?.access_token) throw new Error('Session unavailable');
+  const token = data.session.access_token;
+  const objectName = String(9999999999999 - Date.now()) + '-' + crypto.randomUUID() + '.mp4';
+  if (file.size <= maxSize) {
+    const result = await videoBucket.upload(objectName, file, {
+      contentType:'video/mp4', cacheControl:'0', upsert:false
+    });
+    if (result.error) throw result.error;
+    return;
+  }
+  if (!globalThis.tus?.Upload) throw new Error('Upload library unavailable');
+  const origin = new URL(config.url);
+  const storageHost = origin.hostname.replace(/\.supabase\.co$/, '.storage.supabase.co');
+  await new Promise((resolve,reject) => {
+    const upload = new tus.Upload(file, {
+      endpoint:'https://' + storageHost + '/storage/v1/upload/resumable',
+      headers:{authorization:'Bearer ' + token, apikey:config.publishableKey},
+      metadata:{bucketName:videoBucketName, objectName, contentType:'video/mp4', cacheControl:'0'},
+      chunkSize:6 * 1024 * 1024,
+      uploadDataDuringCreation:true,
+      storeFingerprintForResuming:false,
+      retryDelays:[0,1000,3000,5000,10000],
+      onProgress:progress,
+      onError:reject,
+      onSuccess:resolve
+    });
+    upload.start();
+  });
+}
+
+chooseVideo.onclick = () => videoFiles.click();
+videoMore.onclick = () => withBusy(async () => {
+  try {await loadVideos(false);}
+  catch {videoStatus.textContent = '未能加载更多视频，请重试。';}
+});
+videoFiles.onchange = () => {
+  const selected = Array.from(videoFiles.files);
+  videoFiles.value = '';
+  if (!selected.length || !videoBucket) return;
+  return withBusy(async () => {
+    let uploaded = 0;
+    const failed = [];
+    for (const [i,file] of selected.entries()) {
+      if (!/\.mp4$/i.test(file.name) || !file.size || file.size > videoLimit) {
+        failed.push(file.name + '（仅支持不超过 50 MB 的 MP4）');
+        continue;
+      }
+      const label = '正在上传 ' + (i + 1) + ' / ' + selected.length + ' · ' + file.name;
+      videoStatus.textContent = label;
+      try {
+        await uploadVideo(file, (bytes,total) => {
+          if (total) videoStatus.textContent = label + ' · ' + Math.floor(bytes * 100 / total) + '%';
+        });
+        uploaded += 1;
+      } catch {failed.push(file.name);}
+    }
+    videoStatus.textContent = '已上传 ' + uploaded + ' 个视频。' + (failed.length ? '未上传：' + failed.join('、') : '');
+    if (uploaded) {
+      try {await loadVideos();}
+      catch {videoStatus.textContent += ' 刷新后可重新加载。';}
     }
   });
 };
